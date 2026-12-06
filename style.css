@@ -68,7 +68,7 @@ body::before{
 
 /* ------------------------------------------------ 레이아웃 */
 .wrap{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:0 16px 48px}
-body.has-sticky-cta .wrap{padding-bottom:132px}
+body.has-sticky-cta .wrap{padding-bottom:112px}
 .site-head{
   position:relative;z-index:3;max-width:600px;margin:0 auto;
   padding:calc(14px + env(safe-area-inset-top)) 16px 6px;
@@ -406,8 +406,8 @@ body.has-sticky-cta .wrap{padding-bottom:132px}
   cursor:pointer;white-space:nowrap;letter-spacing:-.01em;
 }
 .paid-open-cta:active{background:rgba(46,229,157,.14)}
-.paywall-foot{margin:16px 0 0}
-.paywall-foot .mini{text-align:center;margin:10px 0 0}
+.paywall-foot{margin:18px 0 0}
+.paywall-foot .mini{text-align:center;margin:0}
 
 /* ------------------------------------------------ 모달 */
 .modal-backdrop{
@@ -497,7 +497,7 @@ body.has-sticky-cta .wrap{padding-bottom:132px}
 .sticky-cta{
   position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;
   padding:10px 14px calc(10px + env(safe-area-inset-bottom));
-  background:linear-gradient(180deg,rgba(11,18,32,0),rgba(11,18,32,.94) 36%,#0B1220 100%);
+  background:linear-gradient(180deg,rgba(11,18,32,0) 0%,rgba(11,18,32,.88) 26%,#0B1220 72%);
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
 }
 .sticky-cta.is-on{display:block}

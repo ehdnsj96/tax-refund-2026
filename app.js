@@ -450,8 +450,7 @@
       '</div>' +
       cards.map(paidCard).join('') +
       '<div class="paywall-foot">' +
-      '<button type="button" class="btn-primary" onclick="window.__openPay()">전체 5장 한 번에 열기 · ' + PAYMENT_CONFIG.priceLabel + '</button>' +
-      '<p class="mini">1회 결제 · 열람 코드로 영구 열람</p>' +
+      '<p class="mini">1회 결제 · 열람 코드로 영구 열람 · 커피 한 잔 값</p>' +
       '</div></div>';
   }
 
