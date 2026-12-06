@@ -237,15 +237,15 @@
   function renderHero(m) {
     var refund = m.incomeDiff >= 0;
     var amount = Math.abs(m.totalDiff);
-    var sub = refund
-      ? '소득세 ' + won(Math.abs(m.incomeDiff)) + ' + 지방소득세 ' + won(Math.abs(m.localDiff))
-      : '2월 급여에서 소득세 ' + won(Math.abs(m.incomeDiff)) + ' + 지방소득세 ' + won(Math.abs(m.localDiff)) + '가 빠집니다';
+    // 환급일 때는 아래 영수증 블록이 소득세·지방소득세 내역을 그대로 보여 주므로
+    // 같은 숫자를 두 번 찍지 않는다.
+    var sub = refund ? '' : '2월 급여에서 추가로 원천징수되는 금액입니다.';
 
     return '<div class="result-hero ' + (refund ? '' : 'is-pay') + ' reveal">' +
       '<p class="rh-kicker">2026년 귀속 · 연말정산 시뮬레이션</p>' +
       '<p class="rh-label">' + (refund ? '예상 환급액' : '예상 추가 납부액') + '</p>' +
       '<p class="rh-amount">' + T.comma(amount) + '<span class="won">원</span></p>' +
-      '<p class="rh-sub">' + sub + '</p>' +
+      (sub ? '<p class="rh-sub">' + sub + '</p>' : '') +
       '<div class="rh-calc">' +
       '<div class="rh-row">' +
       '<span class="rh-row-lbl">기납부 세액</span>' +
