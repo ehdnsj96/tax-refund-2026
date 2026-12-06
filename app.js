@@ -51,14 +51,25 @@
     if (!root || !root.ownerDocument) return;
     var doc = root.ownerDocument;
     var nodes = [];
+    var dispCache = new Map();
+    function isBoxLayout(el) {
+      if (dispCache.has(el)) return dispCache.get(el);
+      var dsp = '';
+      try { dsp = getComputedStyle(el).display || ''; } catch (e) { dsp = ''; }
+      var hit = dsp.indexOf('flex') !== -1 || dsp.indexOf('grid') !== -1;
+      dispCache.set(el, hit);
+      return hit;
+    }
     var walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
     var n;
     while ((n = walker.nextNode())) {
       var p = n.parentNode;
-      if (!p) continue;
+      if (!p || p.nodeType !== 1) continue;
       var tag = p.nodeName;
       if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'OPTION') continue;
       if (p.classList && p.classList.contains('nowrap')) continue;
+      // flex/grid 컨테이너 안에서는 span이 별도 아이템이 돼 레이아웃이 틀어지므로 건너뛴다
+      if (isBoxLayout(p)) continue;
       nodes.push(n);
     }
     nodes.forEach(function (node) {
