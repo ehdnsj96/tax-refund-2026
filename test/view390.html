@@ -25,6 +25,11 @@
     var d = f.contentDocument, w = f.contentWindow;
     var H0 = q.get('h');
     if (H0) f.style.height = H0 + 'px';
+    try {
+      var st = d.createElement('style');
+      st.textContent = '::-webkit-scrollbar{display:none} html{scrollbar-width:none}';
+      d.head.appendChild(st);
+    } catch (e) {}
     var s = q.get('s');
     if (q.get('reset')) { try { w.localStorage.clear(); } catch (e) {} }
     if (s && s !== 'form') {
