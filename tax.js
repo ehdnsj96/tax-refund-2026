@@ -293,9 +293,16 @@
     var prepaidAuto = tablePrepaid != null ? tablePrepaid : base.finalTax;
     var prepaid = prepaidGiven > 0 ? Math.round(prepaidGiven) : prepaidAuto;
 
-    var incomeDiff = prepaid - finalTax;         // + 환급 / - 추가납부
-    var localDiff = Math.round(incomeDiff * 0.1);
-    var totalDiff = incomeDiff + localDiff;
+    // 소득세와 지방소득세를 같은 기준(각각의 10%)으로 따로 구해 합계를 맞춘다.
+    // 화면의 기납부 세액·결정 세액은 소득세+지방소득세 합계로 표기하므로,
+    // (기납부 합계) - (결정 합계) 가 예상 환급액과 1원까지 일치한다.
+    var localPrepaid = Math.round(prepaid * 0.1);
+    var localFinal = Math.round(finalTax * 0.1);
+    var prepaidTotal = prepaid + localPrepaid;   // 기납부 소득세 + 지방소득세
+    var finalTotal = finalTax + localFinal;      // 결정 소득세 + 지방소득세
+    var incomeDiff = prepaid - finalTax;         // + 환급 / - 추가납부 (소득세)
+    var localDiff = localPrepaid - localFinal;   // 지방소득세 차액
+    var totalDiff = prepaidTotal - finalTotal;   // = incomeDiff + localDiff
 
     var mRate = marginalRate(taxable);
 
@@ -320,7 +327,7 @@
     var smeMissing = (smeKey === 'none') ? 2000000 : 0;
 
     /* ---------- 실제 절세 총액 ---------- */
-    var savedByInputs = Math.max(0, prepaid - finalTax);
+    var savedByInputs = Math.max(0, totalDiff);
 
     var model = {
       year: 2026,
@@ -356,6 +363,10 @@
       prepaidAuto: prepaidAuto,
       prepaidEstimated: !(prepaidGiven > 0),
       prepaidFromTable: tablePrepaid != null,
+      localPrepaid: localPrepaid,
+      localFinal: localFinal,
+      prepaidTotal: prepaidTotal,
+      finalTotal: finalTotal,
       incomeDiff: incomeDiff,
       localDiff: localDiff,
       totalDiff: totalDiff,

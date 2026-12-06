@@ -246,10 +246,22 @@
       '<p class="rh-label">' + (refund ? '예상 환급액' : '예상 추가 납부액') + '</p>' +
       '<p class="rh-amount">' + T.comma(amount) + '<span class="won">원</span></p>' +
       '<p class="rh-sub">' + sub + '</p>' +
-      '<div class="rh-compare">' +
-      '<div class="sw">기납부 세액<b>' + won(m.prepaid) + '</b></div>' +
-      '<div class="arrow">→</div>' +
-      '<div class="sw">결정 세액<b>' + won(m.finalTax) + '</b></div>' +
+      '<div class="rh-calc">' +
+      '<div class="rh-row">' +
+      '<span class="rh-row-lbl">기납부 세액</span>' +
+      '<b class="rh-row-val">' + won(m.prepaidTotal) + '</b>' +
+      '<i class="rh-row-sub">소득세 ' + won(m.prepaid) + ' + 지방소득세 ' + won(m.localPrepaid) + '</i>' +
+      '</div>' +
+      '<div class="rh-row">' +
+      '<span class="rh-row-lbl">결정 세액</span>' +
+      '<b class="rh-row-val">' + won(m.finalTotal) + '</b>' +
+      '<i class="rh-row-sub">소득세 ' + won(m.finalTax) + ' + 지방소득세 ' + won(m.localFinal) + '</i>' +
+      '</div>' +
+      '<div class="rh-row is-total">' +
+      '<span class="rh-row-lbl">' + (refund ? '차액 = 환급' : '차액 = 추가 납부') + '</span>' +
+      '<b class="rh-row-val">' + won(amount) + '</b>' +
+      '<i class="rh-row-sub">기납부 합계 − 결정 합계</i>' +
+      '</div>' +
       '</div>' +
       '<p class="rh-note">' + (m.prepaidEstimated
         ? '기납부세액은 <b>2026년 간이세액표(100% 원천징수)</b> 기준 자동 추정값입니다. 80%·120%를 선택했거나 상여가 몰려 있으면 실제와 다르니, 원천징수영수증의 기납부세액을 넣으면 ±1만원까지 맞습니다. 결정세액에는 보장성보험·의료비·교육비 표준공제가 포함돼 있습니다.'
@@ -357,12 +369,15 @@
     if (m.credits.child > 0) rows += bdRow('자녀세액공제', m.credits.child, { minus: true });
     if (m.credits.pension > 0) rows += bdRow('연금계좌 세액공제 (' + Math.round(m.pension.rate * 100) + '%)', m.credits.pension, { minus: true });
     if (m.credits.rent > 0) rows += bdRow('월세 세액공제 (' + Math.round(m.rentPlan.rate * 100) + '%)', m.credits.rent, { minus: true });
-    rows += bdRow('결정세액', m.finalTax, { sum: true });
+    rows += bdRow('결정세액 (소득세)', m.finalTax);
+
+    rows += bdRow('지방소득세 (소득세의 10%)', m.localFinal, { minus: true });
+    rows += bdRow('결정세액 합계 (소득세+지방소득세)', m.finalTotal, { sum: true });
 
     rows += '<p class="bd-head">정산</p>';
-    rows += bdRow('기납부세액' + (m.prepaidEstimated ? ' (추정)' : ''), m.prepaid);
-    rows += bdRow(m.incomeDiff >= 0 ? '소득세 환급' : '소득세 추가 납부', Math.abs(m.incomeDiff), { sum: true });
-    rows += bdRow('지방소득세 (10%)', Math.abs(m.localDiff));
+    rows += bdRow('기납부세액 (소득세+지방소득세)' + (m.prepaidEstimated ? ' 추정' : ''), m.prepaidTotal);
+    rows += bdRow(m.incomeDiff >= 0 ? '소득세 환급' : '소득세 추가 납부', Math.abs(m.incomeDiff));
+    rows += bdRow(m.localDiff >= 0 ? '지방소득세 환급' : '지방소득세 추가 납부', Math.abs(m.localDiff));
     rows += bdRow('총 ' + (m.totalDiff >= 0 ? '환급' : '추가 납부'), Math.abs(m.totalDiff), { sum: true });
 
     return '<details class="breakdown reveal">' +
@@ -373,12 +388,18 @@
   }
 
   /* ---------------------------------------------------------- 유료 5장 */
-  function previewOf(body, limit) {
-    limit = limit || 720;
+  // 미리보기는 첫 문단 하나를 통째로 blur 처리한다.
+  // 글자를 잘라 보여 주지 않으므로 문장이 중간에서 끊겨 보이지 않는다.
+  function previewOf(body) {
+    var mm = body.match(/<p\b[^>]*>[\s\S]*?<\/p>/);
+    if (mm && mm[0].length > 40) return mm[0];
+
+    // 문단이 없을 때만 블록 경계에서 자른다.
+    var limit = 640;
     if (body.length <= limit) return body;
     var cut = body.slice(0, limit);
-    var re = /<\/(p|li|div|h4|table|ul|ol)>/g, mm, end = -1;
-    while ((mm = re.exec(cut))) end = mm.index + mm[0].length;
+    var re = /<\/(p|li|div|h4|table|ul|ol)>/g, m2, end = -1;
+    while ((m2 = re.exec(cut))) end = m2.index + m2[0].length;
     if (end > 0) cut = cut.slice(0, end);
     var voidTags = ['br', 'img', 'input', 'meta', 'link', 'hr'];
     var stack = [];
@@ -392,15 +413,20 @@
     return cut;
   }
 
-  function paidCard(it) {
-    return '<article class="paid-card reveal">' +
-      '<div class="paid-head"><span class="pg-num">' + it.num + '</span><h3>' + it.title + '</h3><span class="paid-lock">🔒</span></div>' +
+  function paidCard(it, i) {
+    return '<article class="paid-card reveal" style="animation-delay:' + (i * 50) + 'ms">' +
+      '<div class="paid-head">' +
+      '<span class="pg-num">' + it.num + '</span>' +
+      '<h3>' + it.title + '</h3>' +
+      '<span class="paid-lock" aria-label="잠김">🔒</span>' +
+      '</div>' +
       '<div class="paid-hook">' + it.hook + '</div>' +
       '<div class="paid-blur" aria-hidden="true">' + previewOf(it.body) + '</div>' +
-      '<button type="button" class="paid-open" onclick="window.__openPay()">' +
+      '<div class="paid-foot">' +
       '<span class="paid-open-lbl">여기서 끊겼습니다</span>' +
-      '<span class="paid-open-cta">이 장 열기 · ' + PAYMENT_CONFIG.priceLabel + '</span>' +
-      '</button></article>';
+      '<button type="button" class="paid-open-cta" onclick="window.__openPay()">잠금 해제</button>' +
+      '</div>' +
+      '</article>';
   }
 
   function renderPaywall(m) {
@@ -417,14 +443,15 @@
     }
 
     return '<div class="paywall">' +
-      '<div class="paywall-top">' +
-      '<p class="paywall-kicker">잠긴 5장 · 내 숫자로 계산</p>' +
-      '<p class="paywall-lead">위 문장은 <b>당신이 입력한 값으로 실제 계산된 결과</b>입니다. 이어지는 <b>추가 납입액·카드 비율·서류 목록</b>까지 5장은 잠겨 있습니다.</p>' +
+      '<div class="paywall-head">' +
+      '<p class="paywall-kicker">D-25 리포트 · 5장 잠김</p>' +
+      '<h2 class="paywall-title">내 숫자로 계산한<br>막판 절세 5장</h2>' +
+      '<p class="paywall-note">위 문장은 <b>당신이 입력한 값으로 실제 계산된 결과</b>입니다. 이어지는 추가 납입액·카드 비율·서류 목록까지 5장은 잠겨 있습니다.</p>' +
       '</div>' +
       cards.map(paidCard).join('') +
       '<div class="paywall-foot">' +
-      '<button type="button" class="btn-primary" onclick="window.__openPay()">잠긴 5장 전체 열기 · ' + PAYMENT_CONFIG.priceLabel + '</button>' +
-      '<p class="mini">커피 한 잔 값 · 한 번 결제로 2026년 귀속 리포트 영구 열람</p>' +
+      '<button type="button" class="btn-primary" onclick="window.__openPay()">전체 5장 한 번에 열기 · ' + PAYMENT_CONFIG.priceLabel + '</button>' +
+      '<p class="mini">1회 결제 · 열람 코드로 영구 열람</p>' +
       '</div></div>';
   }
 
@@ -444,7 +471,7 @@
     bar.id = 'sticky-cta';
     bar.innerHTML = '<div class="inner">' +
       '<div class="price-tag">잠긴 5장<b>' + PAYMENT_CONFIG.priceLabel + '</b></div>' +
-      '<button type="button" class="btn-primary" onclick="window.__openPay()">지금 열어보기</button>' +
+      '<button type="button" class="btn-primary" onclick="window.__openPay()">전체 5장 한 번에 열기</button>' +
       '</div>';
     document.body.appendChild(bar);
   }

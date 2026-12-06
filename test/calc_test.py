@@ -90,6 +90,18 @@ m4 = calc(gross=5000, dependents=2, children=1, cardCredit=1500, cardDebit=500,
 check("기납부 250만 입력 → 결정세액 < 기납부", m4["finalTax"] < 2500000, True)
 print("   총급여 5,000 / 결정", f"{m4['finalTax']:,}", "/ 환급", f"{m4['totalDiff']:,}")
 
+# 7-1) 화면 표기 일치: 기납부·결정 세액이 소득세+지방소득세 합계이고 차액이 환급액과 같다
+m_ui = calc(gross=5000, dependents=2, children=1, cardCredit=1500, cardDebit=500, rent=600, pension=300)
+check("기납부 합계 = 소득세 + 지방소득세", m_ui["prepaidTotal"], m_ui["prepaid"] + m_ui["localPrepaid"])
+check("결정 합계 = 소득세 + 지방소득세", m_ui["finalTotal"], m_ui["finalTax"] + m_ui["localFinal"])
+check("기납부 합계 − 결정 합계 = 환급액", m_ui["prepaidTotal"] - m_ui["finalTotal"], m_ui["totalDiff"])
+check("스크린샷 사례 환급액", m_ui["totalDiff"], 1429824)
+print("   표기 검증 / 기납부 합계", f"{m_ui['prepaidTotal']:,}", "− 결정 합계", f"{m_ui['finalTotal']:,}", "=", f"{m_ui['totalDiff']:,}")
+
+m_pay = calc(gross=7000, dependents=0, children=0, prepaid=500000)
+check("추가 납부도 합계 일치", m_pay["prepaidTotal"] - m_pay["finalTotal"], m_pay["totalDiff"])
+print("   추가 납부 사례", f"{m_pay['totalDiff']:,}")
+
 # 8) 0원·고소득 경계
 m5 = calc(gross=2000, dependents=0, children=0)
 check("2,000만 단독 결정세액", m5["finalTax"], 145800)
