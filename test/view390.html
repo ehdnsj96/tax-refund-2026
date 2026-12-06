@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>390px 미리보기 (개발용)</title>
+<style>
+  html,body{margin:0;background:#05070c}
+  iframe{display:block;width:390px;border:0;background:#070d18}
+</style>
+</head>
+<body>
+<iframe id="f" src="../"></iframe>
+<script>
+(function () {
+  var f = document.getElementById('f');
+  var q = new URLSearchParams(location.search);
+  f.src = '../?t=' + Date.now();
+  function fit() {
+    var d = f.contentDocument;
+    f.style.height = Math.max(d.documentElement.scrollHeight, 900) + 'px';
+  }
+  f.addEventListener('load', function () {
+    var d = f.contentDocument, w = f.contentWindow;
+    var H0 = q.get('h');
+    if (H0) f.style.height = H0 + 'px';
+    var s = q.get('s');
+    if (q.get('reset')) { try { w.localStorage.clear(); } catch (e) {} }
+    if (s && s !== 'form') {
+      function set(id, v) {
+        var el = d.getElementById(id);
+        if (!el) return;
+        el.value = v;
+        el.dispatchEvent(new w.Event('input', { bubbles: true }));
+      }
+      set('gross', '5000');
+      set('cardCredit', '1500');
+      set('cardDebit', '500');
+      set('rent', '600');
+      set('pension', '300');
+      var dep = d.querySelector('[data-dep="2"]'); if (dep) dep.click();
+      var kid = d.querySelector('[data-kid="1"]'); if (kid) kid.click();
+      d.getElementById('tax-form').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+      if (w.__openPay && s === 'pay') w.__openPay();
+    }
+    if (H0) return;
+    setTimeout(fit, 250);
+    setTimeout(fit, 900);
+    setTimeout(fit, 1800);
+  });
+})();
+</script>
+</body>
+</html>

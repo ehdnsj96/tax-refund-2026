@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2026 연말정산 환급 시뮬레이터 — 12월 31일 지나면 1원도 못 돌려받습니다</title>
+<meta name="description" content="총급여·카드값·월세·연금만 넣으면 2026년 귀속 연말정산 예상 환급액을 3초에 계산합니다. 2026년 개정 세법(자녀별 카드 소득공제 한도 확대·자녀세액공제 9세·부부 월세 공제) 반영. D-25 막판 절세 5장 리포트.">
+<meta name="theme-color" content="#070d18">
+<meta property="og:title" content="2026 연말정산 환급 시뮬레이터">
+<meta property="og:description" content="13월의 월급인 줄 알았는데 세금 폭탄? 12월 31일 지나면 1원도 못 돌려받습니다. 내 총급여·카드·월세·연금으로 환급액 3초 계산.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="2026 연말정산 환급 시뮬레이터">
+<meta property="og:url" content="https://ehdnsj96.github.io/tax-refund-2026/">
+<meta property="og:image" content="https://ehdnsj96.github.io/tax-refund-2026/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="2026 연말정산 환급 시뮬레이터 미리보기">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="2026 연말정산 환급 시뮬레이터">
+<meta name="twitter:description" content="12월 31일 지나면 1원도 못 돌려받습니다. 내 총급여·카드·월세·연금으로 예상 환급액 3초 계산.">
+<meta name="twitter:image" content="https://ehdnsj96.github.io/tax-refund-2026/og-image.png">
+<meta name="keywords" content="2026 연말정산, 연말정산 환급, 연말정산 계산기, 13월의 월급, 연말정산 시뮬레이터, 신용카드 소득공제, 월세 세액공제, 연금저축 세액공제, IRP, 중소기업 소득세 감면, 경정청구, 절세">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="2026 연말정산 환급 리포트">
+<link rel="canonical" href="https://ehdnsj96.github.io/tax-refund-2026/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23070d18'/%3E%3Ctext x='50' y='70' font-size='52' text-anchor='middle' fill='%23e0b45c' font-family='sans-serif' font-weight='700'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261206e">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "2026 연말정산 환급 시뮬레이터",
+  "url": "https://ehdnsj96.github.io/tax-refund-2026/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Web",
+  "inLanguage": "ko-KR",
+  "description": "총급여·카드 사용액·월세·연금계좌 납입액으로 2026년 귀속 연말정산 예상 환급액을 계산하고, 12월 31일 전 막판 절세 액션을 제시하는 웹앱.",
+  "offers": { "@type": "Offer", "price": "3900", "priceCurrency": "KRW" }
+}
+</script>
+</head>
+<body>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<header class="site-head">
+  <div class="brand">
+    <span class="brand-mark">₩</span>
+    <div class="brand-text">
+      <strong>2026 연말정산 환급</strong>
+      <span>2026년 귀속 · 2027년 2월 정산</span>
+    </div>
+  </div>
+  <div class="dday" id="dday-chip">D-25</div>
+</header>
+
+<main class="wrap">
+
+  <!-- ───────────────────────── 입력 -->
+  <section id="form-view">
+    <div class="hero">
+      <p class="eyebrow">2026 귀속 · 연말정산 시뮬레이터</p>
+      <h1>13월의 월급인 줄 알았는데<br><span class="hot">세금 폭탄?</span></h1>
+      <p class="hero-sub">12월 31일 지나면 <strong>1원도 못 돌려받습니다.</strong></p>
+      <p class="lede">총급여·카드값·월세·연금만 넣으면 <strong>2026년 귀속 예상 환급액</strong>을 지금 바로 계산합니다. 2026년 개정 세법(자녀별 카드 한도 확대·자녀세액공제 9세·부부 월세 공제) 반영, 30초.</p>
+      <ul class="hero-facts">
+        <li>무료 계산</li>
+        <li>서버 전송 없음</li>
+        <li>2026년 세법 기준</li>
+      </ul>
+    </div>
+
+    <form id="tax-form" autocomplete="off" novalidate>
+
+      <fieldset class="card" aria-label="소득과 가족">
+        <div class="card-legend"><span class="step">01</span> 소득과 가족</div>
+
+        <label class="field">
+          <span class="field-label">총급여 <em>연봉이 아니라 비과세를 뺀 총급여</em></span>
+          <span class="input-wrap">
+            <input type="text" id="gross" inputmode="numeric" placeholder="5,000" aria-describedby="gross-hint">
+            <span class="unit">만원</span>
+          </span>
+          <span class="quick-row" id="gross-quick">
+            <button type="button" class="quick" data-v="3000">3,000</button>
+            <button type="button" class="quick" data-v="4000">4,000</button>
+            <button type="button" class="quick" data-v="5000">5,000</button>
+            <button type="button" class="quick" data-v="7000">7,000</button>
+            <button type="button" class="quick" data-v="10000">1억</button>
+          </span>
+          <span class="hint" id="gross-hint">원천징수영수증 또는 2026년 급여명세서의 '총급여' 합계</span>
+        </label>
+
+        <label class="field">
+          <span class="field-label">기납부세액 <em>선택 · 모르면 비워두세요</em></span>
+          <span class="input-wrap">
+            <input type="text" id="prepaid" inputmode="numeric" placeholder="자동 추정">
+            <span class="unit">원</span>
+          </span>
+          <span class="hint">원천징수영수증의 '기납부세액(소득세)'. 넣으면 환급액이 ±1만원까지 맞습니다. 비우면 간이세액 기준으로 추정합니다.</span>
+        </label>
+
+        <div class="field">
+          <span class="field-label">부양가족 수 <em>본인 제외</em></span>
+          <div class="seg seg-4" role="radiogroup" aria-label="부양가족 수">
+            <button type="button" class="seg-btn is-active" data-dep="0" role="radio" aria-checked="true">0명</button>
+            <button type="button" class="seg-btn" data-dep="1" role="radio" aria-checked="false">1명</button>
+            <button type="button" class="seg-btn" data-dep="2" role="radio" aria-checked="false">2명</button>
+            <button type="button" class="seg-btn" data-dep="3" role="radio" aria-checked="false">3명+</button>
+          </div>
+          <input type="hidden" id="dependents" value="0">
+          <span class="hint">배우자·자녀·부모 중 연 소득 100만원(근로만 있으면 총급여 500만원) 이하인 사람</span>
+        </div>
+
+        <div class="field">
+          <span class="field-label">자녀 수 <em>2026년 귀속 기준 9세 이상</em></span>
+          <div class="seg seg-4" role="radiogroup" aria-label="자녀 수">
+            <button type="button" class="seg-btn is-active" data-kid="0" role="radio" aria-checked="true">0명</button>
+            <button type="button" class="seg-btn" data-kid="1" role="radio" aria-checked="false">1명</button>
+            <button type="button" class="seg-btn" data-kid="2" role="radio" aria-checked="false">2명</button>
+            <button type="button" class="seg-btn" data-kid="3" role="radio" aria-checked="false">3명+</button>
+          </div>
+          <input type="hidden" id="children" value="0">
+          <span class="hint">자녀세액공제(1명 25만·2명 55만·3명 95만원)와 카드 공제 한도 확대에 반영</span>
+        </div>
+      </fieldset>
+
+      <fieldset class="card" aria-label="카드와 현금영수증">
+        <div class="card-legend"><span class="step">02</span> 카드·현금영수증</div>
+
+        <label class="field">
+          <span class="field-label">신용카드 사용액 <em>연간 합계</em></span>
+          <span class="input-wrap">
+            <input type="text" id="cardCredit" inputmode="numeric" placeholder="1,500">
+            <span class="unit">만원</span>
+          </span>
+        </label>
+
+        <label class="field">
+          <span class="field-label">체크카드·현금영수증 <em>연간 합계</em></span>
+          <span class="input-wrap">
+            <input type="text" id="cardDebit" inputmode="numeric" placeholder="600">
+            <span class="unit">만원</span>
+          </span>
+        </label>
+
+        <details class="adv">
+          <summary>전통시장·대중교통 사용액 (선택)</summary>
+          <label class="field">
+            <span class="field-label">전통시장 + 대중교통 <em>공제율 40%</em></span>
+            <span class="input-wrap">
+              <input type="text" id="cardTrad" inputmode="numeric" placeholder="200">
+              <span class="unit">만원</span>
+            </span>
+            <span class="hint">버스·지하철·전통시장에서 쓴 금액. 기본 한도와 별도로 최대 200~300만원까지 더 공제됩니다.</span>
+          </label>
+        </details>
+      </fieldset>
+
+      <fieldset class="card" aria-label="절세 3종">
+        <div class="card-legend"><span class="step">03</span> 절세 3종</div>
+
+        <label class="field">
+          <span class="field-label">월세 <em>연간 합계</em></span>
+          <span class="input-wrap">
+            <input type="text" id="rent" inputmode="numeric" placeholder="600">
+            <span class="unit">만원</span>
+          </span>
+          <span class="hint">무주택 세대주(요건 충족 시 세대원) · 총급여 8,000만원 이하 · 85㎡ 이하 또는 기준시가 4억 이하</span>
+        </label>
+
+        <div class="field two-col">
+          <label class="half">
+            <span class="field-label">연금저축</span>
+            <span class="input-wrap">
+              <input type="text" id="pension" inputmode="numeric" placeholder="0">
+              <span class="unit">만원</span>
+            </span>
+          </label>
+          <label class="half">
+            <span class="field-label">IRP</span>
+            <span class="input-wrap">
+              <input type="text" id="irp" inputmode="numeric" placeholder="0">
+              <span class="unit">만원</span>
+            </span>
+          </label>
+          <span class="hint full">2026년 납입액. 연금저축 600만 + IRP 합산 900만원까지 세액공제(총급여 5,500만원 이하 15%, 초과 12%).</span>
+        </div>
+
+        <div class="field">
+          <span class="field-label">중소기업 재직 <em>감면 신청서를 낸 경우만</em></span>
+          <div class="seg seg-3" role="radiogroup" aria-label="중소기업 재직">
+            <button type="button" class="seg-btn is-active" data-sme="none" role="radio" aria-checked="true">해당 없음</button>
+            <button type="button" class="seg-btn" data-sme="youth" role="radio" aria-checked="false">청년 90%</button>
+            <button type="button" class="seg-btn" data-sme="other" role="radio" aria-checked="false">그 외 70%</button>
+          </div>
+          <input type="hidden" id="sme" value="none">
+          <span class="hint">청년(15~34세) 5년 90%, 고령·장애인·경력단절 3년 70%, 연 200만원 한도. 취업일부터 다음 달 말일까지 신청서 제출.</span>
+        </div>
+
+        <details class="adv">
+          <summary>주택청약저축 납입액 (선택)</summary>
+          <label class="field">
+            <span class="field-label">2026년 납입액 <em>연 300만원 한도</em></span>
+            <span class="input-wrap">
+              <input type="text" id="housing" inputmode="numeric" placeholder="240">
+              <span class="unit">만원</span>
+            </span>
+            <span class="hint">납입액의 40%를 소득공제(무주택 세대주, 총급여 7,000만원 이하).</span>
+          </label>
+        </details>
+      </fieldset>
+
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+
+      <button type="submit" class="btn-primary" id="submit-btn">
+        <span>내 예상 환급액 계산하기</span>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <p class="privacy-note">입력한 값은 서버로 전송되지 않고 이 브라우저 안에서만 계산됩니다.</p>
+    </form>
+  </section>
+
+  <!-- ───────────────────────── 결과 -->
+  <section id="result-view" hidden>
+    <div class="result-bar">
+      <button type="button" class="btn-ghost" id="back-btn">← 다시 입력</button>
+      <button type="button" class="btn-ghost" id="share-btn">공유</button>
+    </div>
+    <div id="result-body"></div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <p>본 계산은 2026년 귀속 연말정산 공개 세법(소득세법·조세특례제한법, 2026년 시행)을 바탕으로 한 <strong>추정치</strong>입니다. 실제 환급액은 회사·부양가족 요건·의료비·교육비·기부금·보험료 등에 따라 달라지며, 세무 신고를 대신하지 않습니다.</p>
+  <p class="foot-meta">계산 기준: 근로소득공제 §47 · 기본공제 150만원 · 2026년 4대보험 요율 · 기본세율 6~45% · 신용카드 §126의2 · 월세 §95의2 · 연금계좌 §59의3 · 중소기업 §30</p>
+</footer>
+
+<!-- 결제 모달 -->
+<div class="modal-backdrop" id="pay-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pay-title">
+    <button type="button" class="modal-close" id="pay-close" aria-label="닫기">✕</button>
+
+    <div class="modal-head">
+      <p class="eyebrow">잠긴 5장 · D-25 리포트</p>
+      <h2 id="pay-title">내 숫자로 계산한<br>막판 절세 5장</h2>
+      <p class="modal-sub">지금 화면의 입력값 그대로 계산된 맞춤 액션 플랜입니다.</p>
+    </div>
+
+    <div class="price-box">
+      <span class="price">3,900원</span>
+      <span class="price-note">1회 결제 · 열람 코드로 영구 열람</span>
+    </div>
+
+    <div class="pay-stage">
+      <div class="bank-box">
+        <div class="bank-row">
+          <span class="bank-name">신한은행</span>
+          <span class="bank-holder">예금주 김*민</span>
+        </div>
+        <div class="bank-num-row">
+          <strong class="bank-num" id="bank-number">110-436-650893</strong>
+          <button type="button" class="btn-copy" id="copy-account">복사</button>
+        </div>
+        <p class="bank-hint">위 계좌로 <strong>3,900원</strong>을 송금해 주세요.</p>
+      </div>
+      <p class="pay-help">송금하셨다면 아래 <strong>「이미 송금했어요」</strong>를 열어 <strong>입금자명</strong>을 남겨 주세요. 확인 후 <strong>열람 코드</strong>를 보내 드립니다.</p>
+    </div>
+
+    <div class="accordion" id="acc-done">
+      <button type="button" class="acc-head" aria-expanded="false">
+        <span>이미 송금했어요 · 확인 요청하기</span>
+        <span class="acc-arrow">⌄</span>
+      </button>
+      <div class="acc-body" hidden>
+        <label class="field">
+          <span class="field-label">입금자명</span>
+          <input type="text" id="payer-name" maxlength="20" placeholder="예: 홍길동">
+        </label>
+        <div class="order-line">
+          <span>주문번호</span>
+          <code id="order-id">—</code>
+        </div>
+        <button type="button" class="btn-secondary" id="copy-request">확인 요청 내용 복사</button>
+        <a class="btn-secondary" id="contact-link" href="https://open.kakao.com/o/sQfxNc0i" target="_blank" rel="noopener">오픈채팅으로 입금 확인 보내기</a>
+        <p class="mini">복사한 내용을 오픈채팅에 붙여 넣어 주세요. 확인 후 열람 코드를 드립니다.</p>
+      </div>
+    </div>
+
+    <div class="accordion" id="acc-code">
+      <button type="button" class="acc-head" aria-expanded="false">
+        <span>열람 코드 입력</span>
+        <span class="acc-arrow">⌄</span>
+      </button>
+      <div class="acc-body" hidden>
+        <div class="code-row">
+          <input type="text" id="unlock-code" placeholder="열람 코드" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn-secondary" id="unlock-btn">열기</button>
+        </div>
+        <p class="mini" id="code-msg">결제 확인 후 받은 코드를 입력해 주세요.</p>
+      </div>
+    </div>
+
+    <p class="modal-foot">결제·환불 문의는 오픈채팅으로 연락 주세요.</p>
+  </div>
+</div>
+
+<!-- 공유 모달 -->
+<div class="modal-backdrop" id="share-modal" hidden>
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="share-title">
+    <button type="button" class="modal-close" id="share-close" aria-label="닫기">✕</button>
+    <h2 id="share-title" class="share-h">결과 공유하기</h2>
+    <p class="share-preview" id="share-preview"></p>
+    <button type="button" class="btn-primary" id="share-api">카카오톡·메시지로 보내기</button>
+    <button type="button" class="btn-secondary" id="copy-link">링크 복사</button>
+    <p class="mini">급여·카드 사용액은 링크에 담기지 않습니다.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="withholding.js?v=20261206e"></script>
+<script src="tax.js?v=20261206e"></script>
+<script src="content.js?v=20261206e"></script>
+<script src="app.js?v=20261206e"></script>
+</body>
+</html>
