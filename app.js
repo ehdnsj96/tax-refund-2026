@@ -43,6 +43,45 @@
   function won(v) { return T.comma(v) + '원'; }
   function manLabel(v) { return T.comma(Math.round(v / 10000)) + '만원'; }
 
+  /* ---------------------------------------------------------- 숫자 묶음
+     '5,\n500만원'처럼 쉼표·단위 앞에서 숫자가 두 줄로 찢어지는 것을 막는다.
+     텍스트 노드에서 숫자+단위 토큰만 <span class="nowrap">로 감싼다. */
+  var NUM_TOKEN = /\d[\d,]*(?:\.\d+)?(?:\s?[~～〜-]\s?\d[\d,]*(?:\.\d+)?)?(?:\s?(?:억원|만원|백만|개월|시간|만|억|원|명|세|년|월|주|일|개|회|차|호|층|㎡|%|점|pt|초|분))?/g;
+  function keepNumbers(root) {
+    if (!root || !root.ownerDocument) return;
+    var doc = root.ownerDocument;
+    var nodes = [];
+    var walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+    var n;
+    while ((n = walker.nextNode())) {
+      var p = n.parentNode;
+      if (!p) continue;
+      var tag = p.nodeName;
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'OPTION') continue;
+      if (p.classList && p.classList.contains('nowrap')) continue;
+      nodes.push(n);
+    }
+    nodes.forEach(function (node) {
+      var text = node.nodeValue;
+      if (!text || !/\d/.test(text)) return;
+      NUM_TOKEN.lastIndex = 0;
+      if (!NUM_TOKEN.test(text)) return;
+      var frag = doc.createDocumentFragment();
+      var last = 0, m;
+      NUM_TOKEN.lastIndex = 0;
+      while ((m = NUM_TOKEN.exec(text))) {
+        if (m.index > last) frag.appendChild(doc.createTextNode(text.slice(last, m.index)));
+        var span = doc.createElement('span');
+        span.className = 'nowrap';
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) frag.appendChild(doc.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+
   /* ---------------------------------------------------------- 토스트 */
   var toastTimer = null;
   function toast(msg) {
@@ -230,6 +269,7 @@
     var m = state.model;
     if (!m) return;
     $('result-body').innerHTML = renderHero(m) + renderBombs(m) + renderBreakdown(m) + renderPaywall(m);
+    keepNumbers($('result-body'));
     bindResultEvents(m);
     toggleSticky();
   }
@@ -676,6 +716,7 @@
     buildSticky();
     bindEvents();
     $('dday-chip').textContent = dday();
+    keepNumbers(document.body);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
