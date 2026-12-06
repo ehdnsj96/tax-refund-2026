@@ -463,6 +463,8 @@
     if (!el) return;
     var show = !$('result-view').hidden && !state.unlocked;
     el.classList.toggle('is-on', show);
+    // 하단 고정 CTA가 있을 때만 본문 아래 여백을 넓혀 둔다 (폼 화면의 빈 공간 방지)
+    document.body.classList.toggle('has-sticky-cta', show);
   }
 
   function buildSticky() {
@@ -620,6 +622,7 @@
       toggleSticky();
       window.scrollTo({ top: 0 });
     });
+    toggleSticky();
     $('share-btn').addEventListener('click', openShare);
     $('share-close').addEventListener('click', function () {
       $('share-modal').hidden = true;
