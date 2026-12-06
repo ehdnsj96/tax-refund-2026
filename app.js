@@ -346,7 +346,7 @@
   function bdRow(label, value, opts) {
     opts = opts || {};
     return '<div class="bd-row ' + (opts.sum ? 'is-sum' : '') + ' ' + (opts.neg ? 'is-neg' : '') + '">' +
-      '<span>' + label + '</span><b>' + (opts.minus ? '-' : '') + T.comma(value) + '원</b></div>';
+      '<span>' + label + '</span><b>' + (opts.minus && value > 0 ? '-' : '') + T.comma(value) + '원</b></div>';
   }
 
   function renderBreakdown(m) {
